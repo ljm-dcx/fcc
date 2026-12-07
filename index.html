@@ -71,7 +71,7 @@ summary { cursor: pointer; font-weight: 600; }
     <dt>PHY</dt><dd id="phy"></dd>
     <dt>发射功率</dt><dd id="pwr"></dd>
     <dt>调制</dt><dd>GFSK</dd>
-    <dt>测试包</dt><dd>PRBS9，负载 255 字节</dd>
+    <dt>测试包</dt><dd id="pkt">PRBS9，负载 255 字节</dd>
     <dt>固件版本</dt><dd id="ver"></dd>
     <dt>读取时间</dt><dd id="time"></dd>
   </dl>
@@ -148,6 +148,8 @@ summary { cursor: pointer; font-weight: 600; }
   var phy = PHYS[q.get('phy')];
   var p = int(q.get('p'), -40, 20);
   var ver = /^[0-9.]{1,16}$/.test(q.get('v') || '') ? q.get('v') : '—';
+  /* 测试包负载字节数：9.1.8 起网址带 len（1M / 2M 可不同）；9.1.7 及以前没有 len，都是 255 字节 */
+  var len = q.get('len') === null ? 255 : int(q.get('len'), 0, 255);
 
   if (!mode || ch === null || !phy) {
     $('nostate').hidden = false;
@@ -173,6 +175,7 @@ summary { cursor: pointer; font-weight: 600; }
   $('ch').textContent = 'DTM 信道 ' + ch;
   $('phy').textContent = phy.name;
   $('pwr').textContent = pwr;
+  $('pkt').textContent = (len === null) ? 'PRBS9' : 'PRBS9，负载 ' + len + ' 字节';
   $('ver').textContent = ver;
   $('time').textContent = time;
   $('status').hidden = false;

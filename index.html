@@ -92,9 +92,9 @@ summary { cursor: pointer; font-weight: 600; }
       <tr><td>单击</td><td>发 2402 MHz（信道 0）</td><td>闪 1，哔 1</td></tr>
       <tr><td>双击</td><td>发 2440 MHz（信道 19）</td><td>闪 2，哔 2</td></tr>
       <tr><td>三击</td><td>发 2480 MHz（信道 39）</td><td>闪 3，哔 3</td></tr>
-      <tr><td>长按 3 秒</td><td>1M ⇄ 2M 切换，信道不变</td><td>红闪 2，哔 2</td></tr>
+      <tr><td>长按 3 秒</td><td>1M ⇄ 2M 切换，信道不变；刚单击 / 双击过要等哔声后停约 1 秒再按</td><td>红闪 2，哔 2</td></tr>
       <tr><td>连按 5 下</td><td>停止发射（已停止时不动作）；单击 / 双击 / 三击恢复</td><td>红闪 3，低沉一声</td></tr>
-      <tr><td>降功率</td><td>单击后 2 秒内按住 1.5 秒进入；松手后 3 秒内：1 / 2 / 3 击 = 再降 1 / 2 / 3 dB（可累减，最低 −8 dBm），4 击 = 恢复 +7 dBm</td><td>进入：红闪 3 + 哔 3<br>选好：红闪 N + 哔 N</td></tr>
+      <tr><td>降功率</td><td>单击后马上按住 1.5 秒进入（哔声后约 0.4 秒内按下）；松手后 3 秒内：1 / 2 / 3 击 = 再降 1 / 2 / 3 dB（可累减，最低 −8 dBm），4 击 = 恢复 +7 dBm</td><td>进入：红闪 3 + 哔 3<br>选好：红闪 N + 哔 N</td></tr>
       <tr><td>进 OTA</td><td>双击后 0.9 秒内按住 6 秒；发射暂停，蓝牙名 SiNE CARD II，5 分钟有效</td><td>按住时每秒哔 1 + 黄闪 1；进入：一长一短，黄灯呼吸</td></tr>
       <tr><td>OTA 中</td><td>再做一次进 OTA 手势 = 续 5 分钟；按其他键 = 退出，回到进 OTA 前的状态</td><td>续：一长一短<br>退出：黄灯灭</td></tr>
     </tbody>
@@ -114,7 +114,7 @@ summary { cursor: pointer; font-weight: 600; }
       <li>手机打开 nRF Connect Device Manager，连接 <b>SiNE CARD II</b>。</li>
       <li>选要升级的 zip（新版 FCC，或版本号更高的产品固件），模式一律选 <b>Confirm only</b>。</li>
       <li>上传和重启完成前不要碰按键（OTA 中按键会退出）。</li>
-      <li>升级 FCC 后重启、绿灯闪 1 次并开始发射；再碰一下卡，看页面上的固件版本号确认。</li>
+      <li>升级 FCC 后重启：响开机音、绿灯闪 1 次并开始发射；再碰一下卡，看页面上的固件版本号确认。</li>
     </ol>
   </details>
 </section>

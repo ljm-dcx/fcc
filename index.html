@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>SiNE CARD II · FCC 测试卡</title>
+<!--
+  FCC 测试卡状态页（固件 9.1.5 起）。手机碰卡后 NFC 打开：
+    https://ljm-dcx.github.io/fcc/?v=<版本>&m=<tx|stop|ota>&ch=<DTM 信道 0-39>&phy=<1|2>&p=<dBm>&id=<卡号>
+  纯静态页面，不联网读取卡片，所有数据来自网址参数；不带参数时只显示操作说明。
+  部署：GitHub 仓库 fcc 根目录放本文件，Settings → Pages → Deploy from a branch → main / (root)。
+-->
+<style>
+:root {
+  --bg: #f6f7f9; --card: #fff; --text: #1f2328; --muted: #656d76; --line: #d8dee4; --accent: #0969da;
+  --tx: #1a7f37; --tx-bg: #dafbe1; --stop: #cf222e; --stop-bg: #ffebe9; --ota: #9a6700; --ota-bg: #fff8c5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --card: #161b22; --text: #e6edf3; --muted: #8d96a0; --line: #30363d; --accent: #4493f8;
+    --tx: #3fb950; --tx-bg: #12261e; --stop: #f85149; --stop-bg: #2d1214; --ota: #d29922; --ota-bg: #2b2111;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+main { max-width: 640px; margin: 0 auto; padding: 16px 14px calc(24px + env(safe-area-inset-bottom)); }
+h1 { font-size: 20px; margin: 4px 0 12px; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+.badge { display: inline-block; font-weight: 600; font-size: 15px; padding: 2px 10px; border-radius: 999px; }
+.tx { color: var(--tx); background: var(--tx-bg); }
+.stop { color: var(--stop); background: var(--stop-bg); }
+.ota { color: var(--ota); background: var(--ota-bg); }
+.big { font-size: 36px; font-weight: 700; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+.big.off { color: var(--muted); }
+.hint { color: var(--muted); font-size: 14px; margin: 2px 0 12px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+dt { color: var(--muted); white-space: nowrap; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 5px; border-top: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; border-top: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+ul, ol { margin: 8px 0 0; padding-left: 20px; }
+li { margin: 4px 0; }
+.small { font-size: 13px; color: var(--muted); }
+.led { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -1px; margin-right: 3px; }
+button {
+  font: inherit; font-size: 15px; padding: 7px 14px; margin-top: 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); color: var(--accent);
+}
+summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>SiNE CARD II · FCC 测试卡</h1>
+
+<section id="status" class="card" hidden>
+  <span id="mode" class="badge"></span>
+  <div id="freq" class="big"></div>
+  <p id="hint" class="hint"></p>
+  <dl>
+    <dt>信道</dt><dd id="ch"></dd>
+    <dt>PHY</dt><dd id="phy"></dd>
+    <dt>带宽（标称）</dt><dd id="bw"></dd>
+    <dt>发射功率</dt><dd id="pwr"></dd>
+    <dt>调制</dt><dd id="mod"></dd>
+    <dt>测试包</dt><dd>PRBS9，负载 255 字节</dd>
+    <dt>包周期（理论）</dt><dd id="period"></dd>
+    <dt>固件版本</dt><dd id="ver"></dd>
+    <dt>卡号</dt><dd id="cid"></dd>
+    <dt>读取时间</dt><dd id="time"></dd>
+  </dl>
+  <p class="small">这是碰卡那一刻的状态；按键改了设置后请重新碰卡。带宽、功率以频谱仪实测为准。</p>
+  <button id="copy" type="button">复制状态</button> <span id="copied" class="small"></span>
+</section>
+
+<section id="nostate" class="card" hidden>
+  手机打开 NFC，碰一下卡片，即可在这里看到卡片当前的频率、PHY、功率等状态。
+</section>
+
+<section class="card">
+  <h2>按键操作</h2>
+  <table>
+    <thead><tr><th>操作</th><th>作用</th><th>灯 / 声音</th></tr></thead>
+    <tbody>
+      <tr><td>上电</td><td>1M、2402 MHz、+7 dBm 开始发射</td><td>绿闪 1</td></tr>
+      <tr><td>单击</td><td>发 2402 MHz（信道 0）</td><td>闪 1，哔 1</td></tr>
+      <tr><td>双击</td><td>发 2440 MHz（信道 19）</td><td>闪 2，哔 2</td></tr>
+      <tr><td>三击</td><td>发 2480 MHz（信道 39）</td><td>闪 3，哔 3</td></tr>
+      <tr><td>长按 3 秒</td><td>1M ⇄ 2M 切换，信道不变</td><td>红闪 2，哔 2</td></tr>
+      <tr><td>连按 5 下</td><td>停止发射（已停止时不动作）；单击 / 双击 / 三击恢复</td><td>红闪 3，低沉一声</td></tr>
+      <tr><td>降功率</td><td>单击后 2 秒内按住 1.5 秒进入；松手后 3 秒内：1 / 2 / 3 击 = 再降 1 / 2 / 3 dB（可累减，最低 −8 dBm），4 击 = 恢复 +7 dBm</td><td>进入：红闪 3 + 哔 3<br>选好：红闪 N + 哔 N</td></tr>
+      <tr><td>进 OTA</td><td>双击后 0.9 秒内按住 6 秒；发射暂停，蓝牙名 SiNE CARD II，5 分钟有效</td><td>按住时每秒哔 1 + 黄闪 1；进入：一长一短，黄灯呼吸</td></tr>
+      <tr><td>OTA 中</td><td>再做一次进 OTA 手势 = 续 5 分钟；按其他键 = 退出，回到进 OTA 前的状态</td><td>续：一长一短<br>退出：黄灯灭</td></tr>
+    </tbody>
+  </table>
+  <ul class="small">
+    <li>灯色：<span class="led" style="background:#2da44e"></span>绿 = 1M　<span class="led" style="background:#218bff"></span>蓝 = 2M　<span class="led" style="background:#e5534b"></span>红 = 停止 / 切 PHY / 功率　<span class="led" style="background:#d4a72c"></span>黄 = OTA</li>
+    <li>看门狗 / 软件复位后保持原来的设置；断电重新上电才回到 1M、2402 MHz、+7 dBm。</li>
+    <li>量测时看到黄灯呼吸 = 误进了 OTA（发射已暂停），单击一下退出即可。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <details>
+    <summary>OTA 升级步骤</summary>
+    <ol>
+      <li>卡片进 OTA：双击后按住 6 秒，听到一长一短、黄灯呼吸。</li>
+      <li>手机打开 nRF Connect Device Manager，连接 <b>SiNE CARD II</b>。</li>
+      <li>升级 FCC 新版本：选新的 zip，模式选 <b>Test only</b>。<br>回到产品固件：选产品的 zip（版本号要更高），模式选 <b>Confirm only</b>。</li>
+      <li>上传和重启完成前不要碰按键（OTA 中按键会退出）。</li>
+    </ol>
+  </details>
+</section>
+
+<p class="small">本页不联网读取卡片，所有数据来自碰卡时 NFC 给出的网址参数。</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var DEFAULT_DBM = 7; /* 固件 CONFIG_FCC_TX_POWER_DEFAULT_DBM */
+  var MODES = {
+    tx:   { text: '发射中', cls: 'tx',   hint: '正在连续发射 DTM 测试包。' },
+    stop: { text: '已停止', cls: 'stop', hint: '没有发射。单击 / 双击 / 三击恢复发射（2402 / 2440 / 2480 MHz），PHY 和功率保持下面的设置。' },
+    ota:  { text: 'OTA 模式', cls: 'ota', hint: '发射暂停，黄灯呼吸。按一下键退出（5 分钟无操作自动退出），回到下面的设置。' }
+  };
+  var PHYS = {
+    1: { name: 'LE 1M（1 Mbps）', bw: '约 1 MHz', mod: 'GFSK，频偏 ±250 kHz', period: '每 2500 µs 一包，每包 2120 µs，占空比 84.8%' },
+    2: { name: 'LE 2M（2 Mbps）', bw: '约 2 MHz', mod: 'GFSK，频偏 ±500 kHz', period: '每 1875 µs 一包，每包 1064 µs，占空比 56.7%' }
+  };
+  var q = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+  var int = function (s, lo, hi) {
+    if (s === null || !/^-?\d{1,3}$/.test(s)) { return null; }
+    var n = parseInt(s, 10);
+    return (n < lo || n > hi) ? null : n;
+  };
+
+  var mode = MODES[q.get('m')];
+  var ch = int(q.get('ch'), 0, 39);
+  var phy = PHYS[q.get('phy')];
+  var p = int(q.get('p'), -40, 20);
+  var ver = /^[0-9.]{1,16}$/.test(q.get('v') || '') ? q.get('v') : '—';
+  var cid = /^[0-9A-Fa-f]{1,16}$/.test(q.get('id') || '') ? q.get('id').toUpperCase() : '—';
+
+  if (!mode || ch === null || !phy) {
+    $('nostate').hidden = false;
+    return;
+  }
+
+  var freq = 2402 + 2 * ch;
+  var pwr = '—';
+  if (p !== null) {
+    pwr = (p > 0 ? '+' : '') + p + ' dBm';
+    pwr += (p === DEFAULT_DBM) ? '（默认）' : (p < DEFAULT_DBM ? '（比默认 +' + DEFAULT_DBM + ' dBm 低 ' + (DEFAULT_DBM - p) + ' dB）' : '');
+  }
+  var now = new Date();
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var time = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' +
+             pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+
+  $('mode').textContent = mode.text;
+  $('mode').className = 'badge ' + mode.cls;
+  $('freq').textContent = freq + ' MHz';
+  if (q.get('m') !== 'tx') { $('freq').className = 'big off'; }
+  $('hint').textContent = mode.hint;
+  $('ch').textContent = 'DTM 信道 ' + ch;
+  $('phy').textContent = phy.name;
+  $('bw').textContent = phy.bw;
+  $('pwr').textContent = pwr;
+  $('mod').textContent = phy.mod;
+  $('period').textContent = phy.period;
+  $('ver').textContent = ver;
+  $('cid').textContent = cid;
+  $('time').textContent = time;
+  $('status').hidden = false;
+
+  var summary = 'SiNE CARD II ' + cid + ' | FW ' + ver + ' | ' + mode.text + ' | ' + freq + ' MHz (CH' + ch + ') | ' +
+                (q.get('phy') === '2' ? '2M' : '1M') + ' | ' + (p === null ? '—' : (p > 0 ? '+' : '') + p + ' dBm') + ' | ' + time;
+  $('copy').addEventListener('click', function () {
+    var done = function () { $('copied').textContent = '已复制'; };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(summary).then(done, function () { window.prompt('复制下面的文字：', summary); });
+    } else {
+      window.prompt('复制下面的文字：', summary);
+    }
+  });
+})();
+</script>
+</body>
+</html>

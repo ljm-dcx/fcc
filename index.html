@@ -69,16 +69,13 @@ summary { cursor: pointer; font-weight: 600; }
   <dl>
     <dt>信道</dt><dd id="ch"></dd>
     <dt>PHY</dt><dd id="phy"></dd>
-    <dt>带宽（标称）</dt><dd id="bw"></dd>
     <dt>发射功率</dt><dd id="pwr"></dd>
-    <dt>调制</dt><dd id="mod"></dd>
+    <dt>调制</dt><dd>GFSK</dd>
     <dt>测试包</dt><dd>PRBS9，负载 255 字节</dd>
-    <dt>包周期（理论）</dt><dd id="period"></dd>
     <dt>固件版本</dt><dd id="ver"></dd>
-    <dt>卡号</dt><dd id="cid"></dd>
     <dt>读取时间</dt><dd id="time"></dd>
   </dl>
-  <p class="small">这是碰卡那一刻的状态；按键改了设置后请重新碰卡。带宽、功率以频谱仪实测为准。</p>
+  <p class="small">这是碰卡那一刻的状态；按键改了设置后请重新碰卡。功率以频谱仪实测为准。</p>
   <button id="copy" type="button">复制状态</button> <span id="copied" class="small"></span>
 </section>
 
@@ -115,8 +112,9 @@ summary { cursor: pointer; font-weight: 600; }
     <ol>
       <li>卡片进 OTA：双击后按住 6 秒，听到一长一短、黄灯呼吸。</li>
       <li>手机打开 nRF Connect Device Manager，连接 <b>SiNE CARD II</b>。</li>
-      <li>升级 FCC 新版本：选新的 zip，模式选 <b>Test only</b>。<br>回到产品固件：选产品的 zip（版本号要更高），模式选 <b>Confirm only</b>。</li>
+      <li>选要升级的 zip（新版 FCC，或版本号更高的产品固件），模式一律选 <b>Confirm only</b>。</li>
       <li>上传和重启完成前不要碰按键（OTA 中按键会退出）。</li>
+      <li>升级 FCC 后重启、绿灯闪 1 次并开始发射；再碰一下卡，看页面上的固件版本号确认。</li>
     </ol>
   </details>
 </section>
@@ -134,8 +132,8 @@ summary { cursor: pointer; font-weight: 600; }
     ota:  { text: 'OTA 模式', cls: 'ota', hint: '发射暂停，黄灯呼吸。按一下键退出（5 分钟无操作自动退出），回到下面的设置。' }
   };
   var PHYS = {
-    1: { name: 'LE 1M（1 Mbps）', bw: '约 1 MHz', mod: 'GFSK，频偏 ±250 kHz', period: '每 2500 µs 一包，每包 2120 µs，占空比 84.8%' },
-    2: { name: 'LE 2M（2 Mbps）', bw: '约 2 MHz', mod: 'GFSK，频偏 ±500 kHz', period: '每 1875 µs 一包，每包 1064 µs，占空比 56.7%' }
+    1: { name: 'LE 1M（1 Mbps）' },
+    2: { name: 'LE 2M（2 Mbps）' }
   };
   var q = new URLSearchParams(location.search);
   var $ = function (id) { return document.getElementById(id); };
@@ -150,7 +148,6 @@ summary { cursor: pointer; font-weight: 600; }
   var phy = PHYS[q.get('phy')];
   var p = int(q.get('p'), -40, 20);
   var ver = /^[0-9.]{1,16}$/.test(q.get('v') || '') ? q.get('v') : '—';
-  var cid = /^[0-9A-Fa-f]{1,16}$/.test(q.get('id') || '') ? q.get('id').toUpperCase() : '—';
 
   if (!mode || ch === null || !phy) {
     $('nostate').hidden = false;
@@ -175,16 +172,12 @@ summary { cursor: pointer; font-weight: 600; }
   $('hint').textContent = mode.hint;
   $('ch').textContent = 'DTM 信道 ' + ch;
   $('phy').textContent = phy.name;
-  $('bw').textContent = phy.bw;
   $('pwr').textContent = pwr;
-  $('mod').textContent = phy.mod;
-  $('period').textContent = phy.period;
   $('ver').textContent = ver;
-  $('cid').textContent = cid;
   $('time').textContent = time;
   $('status').hidden = false;
 
-  var summary = 'SiNE CARD II ' + cid + ' | FW ' + ver + ' | ' + mode.text + ' | ' + freq + ' MHz (CH' + ch + ') | ' +
+  var summary = 'SiNE CARD II | FW ' + ver + ' | ' + mode.text + ' | ' + freq + ' MHz (CH' + ch + ') | ' +
                 (q.get('phy') === '2' ? '2M' : '1M') + ' | ' + (p === null ? '—' : (p > 0 ? '+' : '') + p + ' dBm') + ' | ' + time;
   $('copy').addEventListener('click', function () {
     var done = function () { $('copied').textContent = '已复制'; };

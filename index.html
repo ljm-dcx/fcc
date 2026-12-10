@@ -90,10 +90,11 @@ summary { cursor: pointer; font-weight: 600; }
     <tbody>
       <tr><td>上电</td><td>1M、2402 MHz、+7 dBm 开始发射</td><td>绿闪 1</td></tr>
       <tr><td>单击</td><td>发 2402 MHz（信道 0）</td><td>闪 1，哔 1</td></tr>
-      <tr><td>双击</td><td>发 2440 MHz（信道 19）</td><td>闪 2，哔 2</td></tr>
-      <tr><td>三击</td><td>发 2480 MHz（信道 39）</td><td>闪 3，哔 3</td></tr>
+      <tr><td>双击</td><td>发 2426 MHz（信道 12）</td><td>闪 2，哔 2</td></tr>
+      <tr><td>三击</td><td>发 2440 MHz（信道 19）</td><td>闪 3，哔 3</td></tr>
+      <tr><td>4 击</td><td>发 2480 MHz（信道 39）</td><td>闪 4，哔 4</td></tr>
       <tr><td>长按 3 秒</td><td>1M ⇄ 2M 切换，信道不变；刚单击 / 双击过要等哔声后停约 1 秒再按</td><td>红闪 2，哔 2</td></tr>
-      <tr><td>连按 5 下</td><td>停止发射（已停止时不动作）；单击 / 双击 / 三击恢复</td><td>红闪 3，低沉一声</td></tr>
+      <tr><td>连按 5 下</td><td>停止发射（已停止时不动作）；单击 / 双击 / 三击 / 4 击恢复</td><td>红闪 3，低沉一声</td></tr>
       <tr><td>降功率</td><td>单击后马上按住 1.5 秒进入（哔声后约 0.4 秒内按下）；松手后 3 秒内：1 / 2 / 3 击 = 再降 1 / 2 / 3 dB（可累减，最低 −8 dBm），4 击 = 恢复 +7 dBm</td><td>进入：红闪 3 + 哔 3<br>选好：红闪 N + 哔 N</td></tr>
       <tr><td>进 OTA</td><td>双击后 0.9 秒内按住 6 秒；发射暂停，蓝牙名 SiNE CARD II，5 分钟有效</td><td>按住时每秒哔 1 + 黄闪 1；进入：一长一短，黄灯呼吸</td></tr>
       <tr><td>OTA 中</td><td>再做一次进 OTA 手势 = 续 5 分钟；按其他键 = 退出，回到进 OTA 前的状态</td><td>续：一长一短<br>退出：黄灯灭</td></tr>
@@ -101,6 +102,7 @@ summary { cursor: pointer; font-weight: 600; }
   </table>
   <ul class="small">
     <li>灯色：<span class="led" style="background:#2da44e"></span>绿 = 1M　<span class="led" style="background:#218bff"></span>蓝 = 2M　<span class="led" style="background:#e5534b"></span>红 = 停止 / 切 PHY / 功率　<span class="led" style="background:#d4a72c"></span>黄 = OTA</li>
+    <li>以上是 9.1.10 及以后的按键；9.1.8 及以前：双击 2440 MHz、三击 2480 MHz、4 击不动作。</li>
     <li>看门狗 / 软件复位后保持原来的设置；断电重新上电才回到 1M、2402 MHz、+7 dBm。</li>
     <li>量测时看到黄灯呼吸 = 误进了 OTA（发射已暂停），单击一下退出即可。</li>
   </ul>
@@ -128,7 +130,7 @@ summary { cursor: pointer; font-weight: 600; }
   var DEFAULT_DBM = 7; /* 固件 CONFIG_FCC_TX_POWER_DEFAULT_DBM */
   var MODES = {
     tx:   { text: '发射中', cls: 'tx',   hint: '正在连续发射 DTM 测试包。' },
-    stop: { text: '已停止', cls: 'stop', hint: '没有发射。单击 / 双击 / 三击恢复发射（2402 / 2440 / 2480 MHz），PHY 和功率保持下面的设置。' },
+    stop: { text: '已停止', cls: 'stop', hint: '没有发射。单击 / 双击 / 三击 / 4 击恢复发射（2402 / 2426 / 2440 / 2480 MHz），PHY 和功率保持下面的设置。' },
     ota:  { text: 'OTA 模式', cls: 'ota', hint: '发射暂停，黄灯呼吸。按一下键退出（5 分钟无操作自动退出），回到下面的设置。' }
   };
   var PHYS = {
